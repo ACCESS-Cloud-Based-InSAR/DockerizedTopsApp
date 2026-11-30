@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [PEP 440](https://www.python.org/dev/peps/pep-0440/)
 and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5]
+
+### Fixed
+* Layers added by `add_2d_layer` (ionosphere, ionosphereBurstRamps, unfilteredCoherence and any other entry in `additional_layers.json`) are now compressed like the standard GUNW layers (zlib level 4 with shuffle). They were previously written contiguous and uncompressed.
+
 ## [1.0.4]
 * Update Docker build action with correct job name - main builds (and it's release) were failing silently.
 * Update UID/GIDs to avoid stock ubunut IDs (which is Docker base pixi uses)
