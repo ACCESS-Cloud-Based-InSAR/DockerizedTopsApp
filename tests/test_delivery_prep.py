@@ -82,6 +82,9 @@ def test_prepare_for_delivery(
     update_gunw_internal_version_attribute(out_dir / f'{gunw_id}.nc', new_version='1c')
     with h5py.File(out_dir / f'{gunw_id}.nc') as file:
         assert file.attrs['version'] == '1c'
+        # Added layers are compressed like the layers from `nc_packaging.write_dataset` (zlib=True)
+        ionosphere = file['science/grids/corrections/derived/ionosphere/ionosphere']
+        assert (ionosphere.compression, ionosphere.compression_opts, ionosphere.shuffle) == ('gzip', 4, True)
 
     metadata = json.loads((out_dir / f'{gunw_id}.json').read_text())
     assert jsonschema.validate(instance=metadata, schema=get_dataset_schema()) is None
