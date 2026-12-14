@@ -3,6 +3,12 @@ from typing import Any
 import numpy as np
 
 
+AZIMUTH_ALONG_FLIGHT_DESCRIPTION = (
+    'Azimuth pixel offsets measured through patch correlation. '
+    'Positive values indicate displacement along the satellite flight direction.'
+)
+
+
 def load_product(xml_name: str) -> Any:  # noqa: ANN401
     """Load the product using Product Manager.
 
@@ -61,12 +67,17 @@ def get_conversion_factors(reference_xml: str) -> tuple[float, float]:
     return azimuthPixelSize, rangePixelSize
 
 
-def convert_offsets(dense_offsets: str, amplitude: str, reference_xml: str) -> None:
+def convert_offsets(dense_offsets: str, amplitude: str, reference_xml: str, flip_azimuth: bool = False) -> None:
     """Convert dense offsets from pixels to meters.
+
+    ISCE2's azimuth offsets are positive against the satellite flight direction on both
+    ascending and descending tracks. With `flip_azimuth`, the sign is reversed so that
+    positive values are displacement along the flight direction.
 
     :param dense_offsets: The dense offsets file.
     :param amplitude: The amplitude file.
     :param reference_xml: The reference xml file.
+    :param flip_azimuth: Make azimuth offsets positive along the flight direction.
     """
     from osgeo import gdal
 
@@ -92,10 +103,12 @@ def convert_offsets(dense_offsets: str, amplitude: str, reference_xml: str) -> N
 
     # Read the first band (azimuth) and convert, set nodata value where amplitude is nodata
     azimuth_pix = dense_offsets_pix.GetRasterBand(1).ReadAsArray()
+    # 0.0 - x (not -x) keeps zeros as +0.0
+    azimuth_sign_applied = (0.0 - azimuth_pix) if flip_azimuth else azimuth_pix
     azimuth_m = np.where(
         (amp == amp_NoData) | (azimuth_pix == nodata_value),
         nodata_value,
-        azimuth_pix * azimuthPixelSize,
+        azimuth_sign_applied * azimuthPixelSize,
     )
 
     # Read the second band (range) and convert
