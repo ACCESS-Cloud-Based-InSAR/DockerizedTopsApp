@@ -28,6 +28,7 @@ from isce2_topsapp import (
     topsappParams,
     topsapp_processing,
 )
+from isce2_topsapp.convert_offsets import AZIMUTH_ALONG_FLIGHT_DESCRIPTION
 from isce2_topsapp.iono_proc import iono_processing
 from isce2_topsapp.json_encoder import MetadataEncoder
 from isce2_topsapp.localize_mask import PEKEL_MASK_FILENAME
@@ -539,6 +540,7 @@ def coseis_sar() -> None:
             'merged/filt_dense_offsets.bil.geo',
             'merged/filt_topophase.unw.geo',
             'reference/IW2.xml',
+            flip_azimuth=True,
         )
 
     # Convert unwrapped phase to meters
@@ -559,6 +561,7 @@ def coseis_sar() -> None:
         additional_2d_layers_for_packaging.append('rangePixelOffsets')
         additional_2d_layers_for_packaging.append('azimuthPixelOffsets')
         additional_2d_layers_for_packaging.append('denseOffsetsSNR')
+        additional_attributes_for_packaging['azimuthPixelOffsets'] = {'description': AZIMUTH_ALONG_FLIGHT_DESCRIPTION}
     if args.unfiltered_coherence:
         additional_2d_layers_for_packaging.append('unfilteredCoherence')
 
