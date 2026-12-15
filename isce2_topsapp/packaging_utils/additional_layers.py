@@ -79,6 +79,9 @@ def add_2d_layer(
     if nodata_val is not None:
         ds[layer_name] = ds[layer_name].rio.write_nodata(nodata_val)
 
+    # Same compression as the standard layers (see nc_packaging.write_dataset)
+    ds[dst_variable].encoding.update({"zlib": True, "complevel": 4, "shuffle": True})
+
     ds.to_netcdf(gunw_netcdf_path, group=layer_data["dst_group"], mode="a")
 
     return gunw_netcdf_path
